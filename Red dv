@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Quest For Ridhima ✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #f7accf 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      padding: 35px 25px;
+      border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(214, 51, 132, 0.25);
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    h1 {
+      color: #d63384;
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .highlight {
+      color: #ff1493;
+      text-shadow: 0 0 10px rgba(255, 20, 147, 0.2);
+    }
+
+    p {
+      color: #4a4a4a;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 65, 108, 0.4);
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 25px rgba(255, 65, 108, 0.5);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      width: 100%;
+      justify-content: center;
+      position: relative;
+      min-height: 60px;
+      margin-top: 10px;
+    }
+
+    #runaway-btn {
+      background: #7f8c8d;
+      transition: left 0.2s ease, top 0.2s ease;
+      z-index: 100;
+    }
+
+    /* Game Area */
+    .game-box {
+      width: 100%;
+      height: 230px;
+      background: rgba(255, 240, 245, 0.8);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 2px dashed #ff85a2;
+      box-shadow: inset 0 0 15px rgba(255, 133, 162, 0.15);
+    }
+
+    .target-heart {
+      position: absolute;
+      font-size: 2.2rem;
+      cursor: pointer;
+      user-select: none;
+      animation: heartPulse 0.6s infinite alternate ease-in-out;
+    }
+
+    @keyframes heartPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+
+    .compliment-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(214, 51, 132, 0.9);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .score-board {
+      font-weight: 700;
+      color: #d63384;
+      font-size: 1.15rem;
+    }
+
+    /* Letter Box */
+    .letter {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 16px;
+      border-left: 5px solid #ff416c;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      text-align: left;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .letter p {
+      font-size: 0.98rem;
+      color: #444;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .signature {
+      text-align: right;
+      font-weight: 700;
+      color: #d63384;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="container">
+    
+    <!-- SCREEN 1: Welcome -->
+    <div id="screen1" class="screen active">
+      <h1>Hey <span class="highlight">Ridhima</span>! ✨</h1>
+      <p>I crafted a special mini-quest just for you. Complete the challenges to reveal your surprise!</p>
+      <button class="btn" onclick="nextScreen(2)">Start Ridhima's Quest 💖</button>
+    </div>
+
+    <!-- SCREEN 2: Playful Quiz -->
+    <div id="screen2" class="screen">
+      <h1>A Quick Question... 🤔</h1>
+      <p>Who is officially the most amazing, gorgeous, and sweet person in the world?</p>
+      <div class="btn-group">
+        <button class="btn" onclick="nextScreen(3)">Obviously Ridhima! 👑</button>
+        <button class="btn" id="runaway-btn">Someone Else 😜</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Interactive Mini Game -->
+    <div id="screen3" class="screen">
+      <h1>Collect Ridhima's Magic ✨</h1>
+      <p>Tap 5 floating hearts to collect all your special traits!</p>
+      <div class="score-board">Magic Collected: <span id="score">0</span> / 5</div>
+      <div class="game-box" id="gameBox">
+        <div class="compliment-toast" id="toast">Trait unlocked!</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Final Wish Reveal -->
+    <div id="screen4" class="screen">
+      <h1>🎉 Quest Complete! 🎉</h1>
+      <div class="letter">
+        <p>Dear <b>Ridhima</b>,</p>
+        <p>You survived the quest! I made this mini-game just to bring a big smile to your face today.</p>
+        <p>You make every single day brighter, sweeter, and so much funnier. Thank you for being your truly wonderful, incredible self.</p>
+        <p>May your day be filled with endless laughter, happy moments, and all the sweetness you deserve!</p>
+        <p class="signature">With lots of love ❤️</p>
+      </div>
+      <button class="btn" onclick="triggerConfetti()">Send Ridhima a Hug 🤗</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Screen Navigation
+    function nextScreen(screenNum) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen' + screenNum).classList.add('active');
+      
+      if(screenNum === 3) {
+        startGame();
+      }
+      if(screenNum === 4) {
+        triggerConfetti();
+      }
+    }
+
+    // Screen 2: Runaway Button logic
+    const runawayBtn = document.getElementById('runaway-btn');
+    
+    function moveButton() {
+      const maxX = window.innerWidth - runawayBtn.offsetWidth - 30;
+      const maxY = window.innerHeight - runawayBtn.offsetHeight - 30;
+
+      const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+      runawayBtn.style.position = 'fixed';
+      runawayBtn.style.left = randomX + 'px';
+      runawayBtn.style.top = randomY + 'px';
+    }
+
+    runawayBtn.addEventListener('mouseover', moveButton);
+    runawayBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveButton();
+    });
+
+    // Screen 3: Heart Game & Compliments for Ridhima
+    let score = 0;
+    const compliments = [
+      "Ridhima's Golden Heart ❤️",
+      "Ridhima's Lovely Smile 😊",
+      "Ridhima's Sparkling Eyes ✨",
+      "Ridhima's Sweet Laugh 😄",
+      "Ridhima's Pure Magic 🪄"
+    ];
+
+    const gameBox = document.getElementById('gameBox');
+    const scoreDisplay = document.getElementById('score');
+    const toast = document.getElementById('toast');
+
+    function startGame() {
+      score = 0;
+      scoreDisplay.innerText = score;
+      spawnHeart();
+    }
+
+    function showToast(text) {
+      toast.innerText = text;
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 1200);
+    }
+
+    function spawnHeart() {
+      const existingHeart = gameBox.querySelector('.target-heart');
+      if(existingHeart) existingHeart.remove();
+
+      if(score >= 5) {
+        setTimeout(() => nextScreen(4), 500);
+        return;
+      }
+
+      const heart = document.createElement('div');
+      heart.classList.add('target-heart');
+      heart.innerHTML = ['💖', '💕', '✨', '🌸', '👑'][score];
+      
+      const x = Math.random() * (gameBox.clientWidth - 50);
+      const y = Math.random() * (gameBox.clientHeight - 60) + 20;
+
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+
+      heart.onclick = () => {
+        showToast(compliments[score]);
+        score++;
+        scoreDisplay.innerText = score;
+        spawnHeart();
+      };
+
+      gameBox.appendChild(heart);
+    }
+
+    // Floating Particles Canvas
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    let particles = [];
+
+    class Particle {
+      constructor(isConfetti = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = isConfetti ? -20 : Math.random() * canvas.height;
+        this.size = Math.random() * 12 + 10;
+        this.speedY = isConfetti ? Math.random() * 4 + 2 : Math.random() * -1.5 - 0.5;
+        this.speedX = Math.random() * 2 - 1;
+        this.symbol = isConfetti 
+          ? ['✨', '🌸', '💖', '🎉', '👑'][Math.floor(Math.random() * 5)] 
+          : ['❤️', '💕', '🌸'][Math.floor(Math.random() * 3)];
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+
+        if (this.y > canvas.height + 20 || this.y < -30) {
+          this.y = canvas.height + 10;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+
+      draw() {
+        ctx.font = `${this.size}px serif`;
+        ctx.fillText(this.symbol, this.x, this.y);
+      }
+    }
+
+    function initBackground() {
+      particles = [];
+      for (let i = 0; i < 20; i++) {
+        particles.push(new Particle(false));
+      }
+    }
+
+    function triggerConfetti() {
+      for (let i = 0; i < 50; i++) {
+        particles.push(new Particle(true));
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    initBackground();
+    animate();
+  </script>
+</body>
+</html>
+                                  
